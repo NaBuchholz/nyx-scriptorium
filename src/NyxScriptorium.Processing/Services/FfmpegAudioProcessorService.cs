@@ -9,23 +9,16 @@ namespace NyxScriptorium.Processing.Services;
 // TODO Implement external service 
 public class FfmpegAudioProcessorService : IAudioProcessor
 {
-    public Task<AudioFile> PrepareAsync(AudioFile file, CancellationToken cancellationToken) => throw new NotImplementedException();
-
     /// <inheritdoc />
     /// <remarks>
-    /// Uses the FFmpeg executable available on the system PATH to decode the input
-    /// without producing a converted output file.
+    /// Uses FFmpeg available on PATH to create a WAV PCM file in the system temporary
+    /// directory. The output uses the source file name with a <c>.wav</c> extension,
+    /// and an existing output at that path is overwritten.
     /// </remarks>
-    /// <exception cref="AudioProcessingException">FFmpeg could not be started.</exception>
-    /// <exception cref="OperationCanceledException">The operation was canceled.</exception>
-    public async Task ValidateAsync(AudioFile file, CancellationToken cancellationToken)
+    public async Task<AudioFile> PrepareAsync(AudioFile file, CancellationToken cancellationToken)
     {
-        if (!File.Exists(file.FilePath))
-        {
-            throw new AudioProcessingException("Audio file does not exist.");
-        }
-
-        ProcessStartInfo processStartInfo = new ProcessStartInfo
+        var outputPath = Path.Combine(Path.GetTempPath(), Path.GetFileNameWithoutExtension(file.FilePath) + $"{Random.Shared.Next(0, 1_000_000)}" + ".wav");
+        var processStartInfo = new ProcessStartInfo
         {
             FileName = "ffmpeg",
             UseShellExecute = false,
@@ -38,11 +31,13 @@ public class FfmpegAudioProcessorService : IAudioProcessor
                     "-loglevel",
                     "error",
                     "-nostdin",
+                    "-y",
                     "-i",
                     file.FilePath,
-                    "-f",
-                    "null",
-                    "-"
+                    "-vn",
+                    "-c:a",
+                    "pcm_s16le",
+                    outputPath,
                 }
         };
 
@@ -78,6 +73,25 @@ public class FfmpegAudioProcessorService : IAudioProcessor
             throw new AudioProcessingException(
                 $"FFmpeg error: {standardError.Trim()}");
         }
+
+        return new AudioFile(outputPath);
+    }
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// This implementation only checks whether the source path exists. FFmpeg checks
+    /// whether the file can be decoded during <see cref="PrepareAsync"/>.
+    /// </remarks>
+    public Task ValidateAsync(AudioFile file, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        if (!File.Exists(file.FilePath))
+        {
+            throw new AudioProcessingException("Audio file does not exist.");
+        }
+
+        return Task.CompletedTask;
     }
 }
 

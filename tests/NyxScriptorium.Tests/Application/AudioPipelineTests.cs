@@ -92,6 +92,7 @@ public class AudioPipelineTests
         var validationStep = result.Session.Job!.Steps.Should().ContainSingle(
             x => x.Name == "ValidateFile").Subject;
         validationStep.Status.Should().Be(StepStatus.Failed);
+        validationStep.FailureReason.Should().Be("Invalid file");
         result.Session.Job.Steps.Should().NotContain(x => x.Name == "PrepareAudio");
         _processor.VerifyAll();
     }
@@ -104,10 +105,11 @@ public class AudioPipelineTests
     public async Task RunAsync_ShouldFailJob_WhenValidationThrowsUnexpectedException()
     {
         // Arrange
+        const string failureReason = "Unexpected validation failure";
         _processor.Setup(x => x.ValidateAsync(
             _file,
             CancellationToken.None))
-            .ThrowsAsync(new InvalidOperationException());
+            .ThrowsAsync(new InvalidOperationException(failureReason));
 
         // Act
         var result = await _sut.RunAsync(_session, CancellationToken.None);
@@ -117,6 +119,7 @@ public class AudioPipelineTests
         var validationStep = result.Session.Job!.Steps.Should().ContainSingle(
             x => x.Name == "ValidateFile").Subject;
         validationStep.Status.Should().Be(StepStatus.Failed);
+        validationStep.FailureReason.Should().Be(failureReason);
         result.Session.Job.Steps.Should().NotContain(x => x.Name == "PrepareAudio");
         _processor.VerifyAll();
     }
@@ -174,6 +177,7 @@ public class AudioPipelineTests
         var preparationStep = result.Session.Job.Steps.Should().ContainSingle(
             x => x.Name == "PrepareAudio").Subject;
         preparationStep.Status.Should().Be(StepStatus.Failed);
+        preparationStep.FailureReason.Should().Be("Preparation failed");
 
         _processor.VerifyAll();
     }
