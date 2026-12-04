@@ -37,7 +37,7 @@ public class ProcessingJobTests
 
         // Act
         _transcribe.Start();
-        _transcribe.Fail();
+        _transcribe.Fail("Transcription failed.");
 
         // Assert
         _job.Status.Should().Be(JobStatus.Failed);
