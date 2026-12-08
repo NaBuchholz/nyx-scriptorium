@@ -17,7 +17,9 @@ public class FfmpegAudioProcessorService : IAudioProcessor
     /// </remarks>
     public async Task<AudioFile> PrepareAsync(AudioFile file, CancellationToken cancellationToken)
     {
-        var outputPath = Path.Combine(Path.GetTempPath(), Path.GetFileNameWithoutExtension(file.FilePath) + $"{Random.Shared.Next(0, 1_000_000)}" + ".wav");
+        var outputPath = Path.Combine(
+            Path.GetTempPath(),
+            Path.GetFileNameWithoutExtension(file.FilePath) + ".wav");
         var processStartInfo = new ProcessStartInfo
         {
             FileName = "ffmpeg",
