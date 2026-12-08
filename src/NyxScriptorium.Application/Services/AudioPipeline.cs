@@ -55,9 +55,9 @@ public class AudioPipeline(IAudioProcessor audioProcessor) : IAudioPipeline
             step.Cancel();
             throw;
         }
-        catch
+        catch (Exception exception)
         {
-            step.Fail();
+            step.Fail(exception.Message);
             throw;
         }
     }
@@ -80,9 +80,9 @@ public class AudioPipeline(IAudioProcessor audioProcessor) : IAudioPipeline
             step.Cancel();
             throw;
         }
-        catch
+        catch (Exception exception)
         {
-            step.Fail();
+            step.Fail(exception.Message);
             throw;
         }
     }

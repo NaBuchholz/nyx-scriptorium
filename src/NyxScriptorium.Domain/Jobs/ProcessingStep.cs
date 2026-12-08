@@ -26,9 +26,11 @@ public class ProcessingStep
     /// <summary>The name of the step.Starts of <see cref="Status.Pending"/> .</summary>
     public string Name { get; }
 
-    /// <summary>
-    /// The current state of the step. Starts as <see cref="StepStatus.Pending"/> .</summary>
+    /// <summary> The current state of the step. Starts as <see cref="StepStatus.Pending"/> .</summary>
     public StepStatus Status { get; private set; } = StepStatus.Pending;
+
+    /// <summary>The reason the step failed, or an empty string if no reason was recorded.</summary>
+    public string FailureReason { get; private set; } = string.Empty;
 
     /// <summary>Creates a new step in the <see cref="StepStatus.Pending"/> state.</summary>
     /// <param name="name">The name of the step.</param>
@@ -49,7 +51,11 @@ public class ProcessingStep
 
     /// <summary>Moves the step from <see cref="StepStatus.Running"/> to <see cref="StepStatus.Failed"/>.</summary>
     /// <exception cref="InvalidOperationException">The transition is not allowed from the current state.</exception>
-    public void Fail() => TransitionTo(StepStatus.Failed);
+    public void Fail(string failureReason)
+    {
+        FailureReason = failureReason;
+        TransitionTo(StepStatus.Failed);
+    }
 
     /// <summary>Moves the step from <see cref="StepStatus.Pending"/> to <see cref="StepStatus.Skipped"/>.</summary>
     /// <exception cref="InvalidOperationException">The transition is not allowed from the current state.</exception>
