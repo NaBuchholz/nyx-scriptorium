@@ -6,7 +6,6 @@ using System.Diagnostics;
 
 namespace NyxScriptorium.Processing.Services;
 
-// TODO Implement external service 
 public class FfmpegAudioProcessorService : IAudioProcessor
 {
     /// <inheritdoc />
